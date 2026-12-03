@@ -4,7 +4,7 @@
 // 2. Installs what lies in programs\ next to this exe and is not on the PC yet: Resolume Arena,
 //    grandMA2 onPC, Windows MIDI Services, the XDJ-XZ driver.
 // 3. Turns on Arena's OSC input (7000) and webserver (8080) in its Preferences files.
-// 4. Starts everything with the pad binding wizard (tools\start.cmd setup).
+// 4. Starts everything: the game and the pad binding wizard (tools\start.cmd).
 // Nothing happens out of sight: a window lists every step with its state and a running clock, and the
 // vendors' installers show their own progress windows where they can (see Programs).
 // Built by tools/build_installer.ps1 with the csc.exe of .NET Framework 4 every Windows has (C# 5).
@@ -68,7 +68,7 @@ static class Setup
 			StringBuilder plan = new StringBuilder();
 			foreach (Prog p in progs) if (p.File != null && !p.Installed) plan.Append("  • " + p.Name + "\n");
 			if (MessageBox.Show("Установить DJ Wheel в\n" + dir + "\n\n" + (plan.Length > 0 ? "Ещё будут установлены:\n" + plan : "Resolume, grandMA2 и драйверы уже стоят или не лежат в папке programs.")
-				+ "\n\nПотом установщик включит в Arena приём OSC и веб-сервер и откроет мастер привязки падов.\nХод установки будет виден в окне.", Title, MessageBoxButtons.OKCancel) != DialogResult.OK) return 1;
+				+ "\n\nПотом установщик включит в Arena приём OSC и веб-сервер и откроет игру и мастер привязки падов.\nХод установки будет виден в окне.", Title, MessageBoxButtons.OKCancel) != DialogResult.OK) return 1;
 			Application.EnableVisualStyles();
 			SetupForm f = new SetupForm(dir, prefs, progs);
 			Application.Run(f);
@@ -310,14 +310,14 @@ sealed class SetupForm : Form
 			bar.Style = ProgressBarStyle.Blocks; bar.Maximum = 1; bar.Value = 1;
 			note.Text = (Failed ? "Закончено, но не всё получилось — смотрите строки с ошибкой выше.\n\n" : "Готово.\n\n")
 				+ "Один раз в grandMA2 onPC: Setup → Console → Global Settings → Telnet → Login Enabled, затем сохраните шоу. Без этого мост не увидит экзекьюторы и кью.\n\n"
-				+ "Кнопка запустит Arena, grandMA2, мост и мастер привязки. Потом всё запускается ярлыком DJ Wheel на рабочем столе, мастер — файлом SETUP DJ Wheel в папке установки.";
+				+ "Кнопка запустит Arena, grandMA2, мост, игру и мастер привязки. Потом всё запускается ярлыком DJ Wheel на рабочем столе, мастер — файлом SETUP DJ Wheel в папке установки.";
 			go.Enabled = true; go.Focus(); Activate();
 		});
 	}
 
 	void Launch()
 	{
-		try { Process.Start(new ProcessStartInfo(Path.Combine(dir, @"tools\start.cmd"), "setup") { WorkingDirectory = Path.Combine(dir, "tools"), UseShellExecute = true }); }
+		try { Process.Start(new ProcessStartInfo(Path.Combine(dir, @"tools\start.cmd")) { WorkingDirectory = Path.Combine(dir, "tools"), UseShellExecute = true }); }
 		catch (Exception x) { MessageBox.Show(this, "Не запустилось: " + x.Message, Setup.Title); }
 	}
 }
